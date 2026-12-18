@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { m, useInView, useReducedMotion, type MotionValue } from "motion/react";
+import { m, useInView, type MotionValue } from "motion/react";
 import type { GlyphFieldData } from "@/content/glyph-field-data";
 import { buildClaimsAtlas } from "@/components/webgl/atlases";
 import {
@@ -15,6 +15,7 @@ import {
 } from "@/components/webgl/glyph-field-engine";
 import { HoverBadge, bindStagePointers } from "@/components/webgl/HoverBadge";
 import { cn } from "@/lib/utils";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 const brightnessBytesCache = new WeakMap<number[], Uint8Array>();
 

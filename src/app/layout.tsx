@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { Providers } from "@/components/providers/Providers";
 import "./globals.css";
@@ -18,10 +18,12 @@ const geistMono = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Agent-Ready Sanity Kit for Next.js & Astro | The Content Architecture",
+  title: "Marc Pönisch · B2B-Vertrieb & CRM",
   description:
-    "Frontend reference reconstruction of contentarchitecture.dev — Hero spiral dive-in, ~40h estimate printout, 001–010 features glyph field, 12-item ASCII showcase, testimonials carousel, and pricing ticket.",
+    "Bewerbungsportfolio von Marc Pönisch aus Leipzig: B2B-Vertrieb, CRM und digitale Prozesse mit drei Arbeitsproben zu Revenue-Steuerung, Lead-Routing und KI-Prospecting.",
 };
+
+export const viewport: Viewport = { themeColor: "#f1eee7" };
 
 export default function RootLayout({
   children,
@@ -30,7 +32,7 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="en"
+      lang="de"
       className={`${geistSans.variable} ${geistMono.variable}`}
     >
       <body className="antialiased">

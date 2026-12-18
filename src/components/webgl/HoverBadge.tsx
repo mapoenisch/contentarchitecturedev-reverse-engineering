@@ -13,7 +13,7 @@ interface HoverBadgeProps {
 export function HoverBadge({
   labelRef,
   isHovering,
-  text = "Click",
+  text = "Klicken",
 }: HoverBadgeProps) {
   const isTouch = useIsTouchDevice();
 

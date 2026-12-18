@@ -1,4 +1,7 @@
 import { monoFont } from "@/components/webgl/constants";
+import { SPIRAL_TEXT } from "@/content/glyph-phrases";
+
+export { SPIRAL_TEXT };
 
 export interface AtlasBitmap {
   width: number;
@@ -6,7 +9,6 @@ export interface AtlasBitmap {
   pixels: Uint8ClampedArray;
 }
 
-export const SPIRAL_TEXT = "THE CONTENT ARCHITECTURE.";
 export const SPIRAL_DOT_INDEX = SPIRAL_TEXT.indexOf(".");
 export const SPIRAL_ATLAS_COLS = 8;
 export const SPIRAL_ATLAS_ROWS = Math.ceil(SPIRAL_TEXT.length / SPIRAL_ATLAS_COLS);

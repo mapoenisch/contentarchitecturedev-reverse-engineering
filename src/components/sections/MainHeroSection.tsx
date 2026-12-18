@@ -6,7 +6,6 @@ import {
   m,
   useMotionValue,
   useMotionValueEvent,
-  useReducedMotion,
   useScroll,
   useSpring,
   useTransform,
@@ -22,6 +21,7 @@ import { Panel } from "@/components/ui/Panel";
 import { EASE_OUT_QUINT } from "@/lib/easings";
 import { useMinimapPresence } from "@/lib/minimap-presence";
 import { smoothstep } from "@/lib/utils";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 const INITIAL_METRICS = {
   distance: 0,
@@ -43,7 +43,7 @@ const SCROLL_RINGS = Array.from({ length: 3 }, (_, idx) => ({
 }));
 
 const REEL_SPRING = { stiffness: 180, damping: 22, mass: 0.6 };
-const REEL_TYPING = [["> calibrating"]];
+const REEL_TYPING = [["> Video wird geladen"]];
 
 function ScrollDiveCue({ getTravel }: { getTravel: () => number }) {
   const lenis = useLenis();
@@ -80,10 +80,10 @@ function ScrollDiveCue({ getTravel }: { getTravel: () => number }) {
         <span className="bg-current absolute top-1/2 left-1/2 size-2 -translate-1/2" />
       </span>
       <span className="transition-colors group-hover:text-black motion-reduce:hidden">
-        Scroll to dive in
+        Scrollen zum Eintauchen
       </span>
       <span className="hidden transition-colors group-hover:text-black motion-reduce:inline">
-        Scroll down
+        Nach unten scrollen
       </span>
     </m.button>
   );
@@ -228,7 +228,7 @@ function MainHeroReel() {
         className="m-auto w-full max-w-260 scale-100 bg-transparent p-16 text-white opacity-100 transition-[opacity,transform] duration-250 ease-[cubic-bezier(0.23,1,0.32,1)] starting:scale-95 starting:opacity-0 backdrop:bg-black-deep/85 backdrop:backdrop-blur-sm motion-reduce:transition-none lg:max-w-[960px]"
       >
         <h2 id={titleId} className="sr-only">
-          The Content Architecture reel
+          {HERO_DATA.reelTitle}
         </h2>
         <div className="flex flex-col gap-12">
           <div className="flex items-center justify-between">
@@ -243,7 +243,7 @@ function MainHeroReel() {
               )}
             </div>
             <IconButton
-              label="Close"
+              label="Schließen"
               icon="✕"
               hideLabel
               size="sm"
@@ -260,7 +260,15 @@ function MainHeroReel() {
               playsInline
               onPlaying={() => setShowCalibrating(false)}
               className="rounded-4 aspect-video w-full bg-black object-cover"
-            />
+            >
+              <track
+                kind="captions"
+                src={HERO_DATA.reelCaptionsSrc}
+                srcLang="de"
+                label="Deutsch"
+                default
+              />
+            </video>
           </Panel>
         </div>
       </dialog>
@@ -522,6 +530,11 @@ export function MainHeroSection({ children }: { children?: ReactNode }) {
                   leftText={HERO_DATA.primaryCtaLabel}
                   rightText={HERO_DATA.primaryCtaSuffix}
                   showPulseDot
+                />
+                <SplitButton
+                  variant="light"
+                  leftText={HERO_DATA.resumeLabel}
+                  {...HERO_DATA.resumeLink}
                 />
                 <MainHeroReel />
               </div>

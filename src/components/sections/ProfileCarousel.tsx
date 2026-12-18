@@ -20,7 +20,7 @@ interface SlideItem {
 const NAV_BTN_CLASS =
   "flex size-44 cursor-pointer items-center justify-center font-mono text-body-20 text-white/50 leading-none transition-[colors,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:text-white active:scale-[0.97] disabled:pointer-events-none disabled:text-white/15";
 
-export function TestimonialsCarousel({
+export function ProfileCarousel({
   slides,
   activeIndex,
   onActiveChange,
@@ -116,8 +116,8 @@ export function TestimonialsCarousel({
   return (
     <div
       role="group"
-      aria-roledescription="carousel"
-      aria-label="Testimonials"
+      aria-roledescription="Karussell"
+      aria-label="Kurzprofil"
       onKeyDown={(e) => {
         if (e.key === "ArrowLeft") {
           e.preventDefault();
@@ -146,8 +146,8 @@ export function TestimonialsCarousel({
               key={slide.key}
               data-blossom-slide="true"
               role="group"
-              aria-roledescription="slide"
-              aria-label={`${idx + 1} of ${count}: ${slide.label}`}
+              aria-roledescription="Karte"
+              aria-label={`${idx + 1} von ${count}: ${slide.label}`}
               className={cn(
                 "min-w-0 shrink-0 grow-0 snap-center",
                 isFirst || isLast
@@ -167,7 +167,7 @@ export function TestimonialsCarousel({
         <div className="mt-48 flex items-center justify-center gap-16 lg:mt-64">
           <button
             type="button"
-            aria-label="Previous slide"
+            aria-label="Vorherige Karte"
             aria-controls={trackId}
             onClick={() => stepTo(-1)}
             disabled={currentIndex === 0}
@@ -184,7 +184,7 @@ export function TestimonialsCarousel({
           </p>
           <button
             type="button"
-            aria-label="Next slide"
+            aria-label="Nächste Karte"
             aria-controls={trackId}
             onClick={() => stepTo(1)}
             disabled={currentIndex === count - 1}
@@ -196,7 +196,7 @@ export function TestimonialsCarousel({
       )}
 
       <p aria-live="polite" className="sr-only">
-        Slide {currentIndex + 1} of {count}
+        Karte {currentIndex + 1} von {count}
       </p>
     </div>
   );

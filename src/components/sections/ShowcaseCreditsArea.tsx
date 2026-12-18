@@ -4,23 +4,19 @@ import {
   Fragment,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
   type ReactNode,
 } from "react";
-import {
-  AnimatePresence,
-  m,
-  useMotionValue,
-  useReducedMotion,
-  useSpring,
-} from "motion/react";
+import { AnimatePresence, m, useMotionValue, useSpring } from "motion/react";
 import { useLenis } from "lenis/react";
 import type { ShowcaseProject } from "@/content/showcase-data";
 import { Panel } from "@/components/ui/Panel";
 import { AnimatedDigits } from "@/components/motion/Reveal";
 import { EASE_OUT_QUINT } from "@/lib/easings";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 export const SHOWCASE_CREDITS_ATTR = "data-showcase-credits";
 
@@ -60,8 +56,11 @@ function CreditsMarquee({ items }: { items: readonly string[] }) {
   const reduced = Boolean(useReducedMotion());
   const measureRef = useRef<HTMLSpanElement>(null);
   const [contentWidth, setContentWidth] = useState(0);
+  const scrolls = contentWidth > 230;
 
-  useEffect(() => {
+  // Beim Wechsel zum Laufband entsteht ein neues Element. Ohne Neuanbindung misst der
+  // Observer das entfernte Element mit Breite 0, und der Text läuft aus der Karte.
+  useLayoutEffect(() => {
     const el = measureRef.current;
     if (!el) return;
     const ro = new ResizeObserver(() => {
@@ -69,9 +68,9 @@ function CreditsMarquee({ items }: { items: readonly string[] }) {
     });
     ro.observe(el);
     return () => ro.disconnect();
-  }, [items]);
+  }, [items, scrolls]);
 
-  if (contentWidth <= 230) {
+  if (!scrolls) {
     return (
       <span ref={measureRef} className="flex justify-self-end whitespace-nowrap">
         <CreditTokens items={items} />
@@ -161,13 +160,9 @@ function CreditsCard({
   }, [entryKey]);
 
   const rows = useMemo(() => {
-    const people = new Set(
-      entry.credits.flatMap((c) => c.name.split(",").map((s) => s.trim()))
-    );
-    const awards = entry.awards.map((a) => `${a.organization} ${a.title}`);
     return [
-      ["Credits", [...people]] as const,
-      ["Awards", awards] as const,
+      ["Stack", entry.stack] as const,
+      ["Stand", [entry.status]] as const,
     ];
   }, [entry]);
 
@@ -183,16 +178,12 @@ function CreditsCard({
           ref={innerRef}
           className="grid grid-cols-[max-content_1fr] gap-x-24 gap-y-2 px-12 py-10 leading-18"
         >
-          {entry.year ? (
-            <>
-              <span className="text-white/55">Year</span>
-              <span className="justify-self-end">
-                <AnimatedDigits turn={swaps} className="tabular-nums">
-                  {String(entry.year)}
-                </AnimatedDigits>
-              </span>
-            </>
-          ) : null}
+          <span className="text-white/55">Fall</span>
+          <span className="justify-self-end">
+            <AnimatedDigits turn={swaps} className="tabular-nums">
+              {entry.number}
+            </AnimatedDigits>
+          </span>
 
           {rows.map(([label, items]) =>
             items.length > 0 ? (

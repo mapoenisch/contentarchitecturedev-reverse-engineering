@@ -27,5 +27,6 @@ npm-debug.log*
 
 # Raw capture PDFs/MOV placed locally in workspace
 *.pdf
+!public/downloads/*.pdf
 *.mov
 .playwright-cli/

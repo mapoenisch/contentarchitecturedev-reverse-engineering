@@ -45,6 +45,8 @@ interface SplitButtonProps
   rightText?: ReactNode;
   showPulseDot?: boolean;
   href?: string;
+  target?: "_blank";
+  rel?: string;
   onClick?: React.MouseEventHandler<HTMLButtonElement | HTMLAnchorElement>;
   onPointerEnter?: React.PointerEventHandler<HTMLButtonElement | HTMLAnchorElement>;
   onPointerMove?: React.PointerEventHandler<HTMLButtonElement | HTMLAnchorElement>;
@@ -63,6 +65,8 @@ export function SplitButton({
   variant = "dark",
   showPulseDot = false,
   href,
+  target,
+  rel,
   onClick,
   className,
   disabled,
@@ -97,6 +101,8 @@ export function SplitButton({
     return (
       <a
         href={href}
+        target={target}
+        rel={rel}
         className={classes}
         onClick={(e) => {
           onClick?.(e);

@@ -11,7 +11,7 @@ export function BrandMark({ className }: BrandMarkProps) {
       viewBox="0 0 400 400"
       fill="currentColor"
       role="img"
-      aria-label="The Content Architecture"
+      aria-label="Marc Pönisch"
       className={cn("shrink-0", className)}
     >
       <path d={BRAND_MARK_PATH} />

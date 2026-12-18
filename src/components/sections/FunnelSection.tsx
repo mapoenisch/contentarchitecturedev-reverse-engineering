@@ -1,12 +1,13 @@
 "use client";
 
 import { useMemo, useRef, useSyncExternalStore } from "react";
-import { m, useReducedMotion, useScroll } from "motion/react";
-import { ESTIMATE_DATA, type EstimateGroup } from "@/content/site-data";
+import { m, useScroll } from "motion/react";
+import { FUNNEL_DATA, type FunnelGroup, type FunnelRow } from "@/content/site-data";
 import { AnimatedText } from "@/components/motion/Reveal";
 import { EASE_OUT_QUINT } from "@/lib/easings";
 import { useIsLg } from "@/hooks/useMediaQuery";
 import { cn } from "@/lib/utils";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 const DASH_FILL = "-".repeat(96);
 const DOT_FILL = ".".repeat(96);
@@ -56,26 +57,27 @@ function ReceiptRow({
   );
 }
 
-function OdometerColumn({ cells, step }: { cells: number; step: number }) {
-  const digits = useMemo(
-    () => Array.from({ length: cells }, (_, idx) => idx),
-    [cells]
-  );
-  const lastDigit = (cells - 1) % 10;
+const ODOMETER_DIGITS = Array.from({ length: 10 }, (_, idx) => idx);
 
+function OdometerColumn({ digit, leading }: { digit: number; leading: boolean }) {
   return (
-    <span className="relative block h-lh overflow-y-clip">
-      <span className="invisible">{lastDigit}</span>
+    <span
+      className={cn(
+        "relative block h-lh overflow-y-clip transition-opacity duration-280 ease-out motion-reduce:transition-none",
+        leading && "opacity-12"
+      )}
+    >
+      <span className="invisible">0</span>
       <m.span
         initial={false}
-        animate={{ y: `${(-step / cells) * 100}%` }}
+        animate={{ y: `${-digit * 10}%` }}
         transition={{ duration: 0.28, ease: EASE_OUT_QUINT }}
         className="absolute inset-x-0 top-0 flex flex-col items-center"
       >
-        {digits.map((num) => (
+        {ODOMETER_DIGITS.map((num) => (
           <span
             key={num}
-            data-odometer-glyph={num % 10}
+            data-odometer-glyph={num}
             className="block h-lh"
           />
         ))}
@@ -87,10 +89,12 @@ function OdometerColumn({ cells, step }: { cells: number; step: number }) {
 function OdometerNumber({
   value,
   max,
+  label,
   className,
 }: {
   value: number;
   max: number;
+  label: string;
   className?: string;
 }) {
   const width = String(max).length;
@@ -102,37 +106,36 @@ function OdometerNumber({
   return (
     <div
       role="img"
-      aria-label={`~${max}`}
+      aria-label={label}
       className={cn("text-display-10 flex", className)}
+      style={{
+        fontSize: `min(var(--text-display-10), calc(100cqi / ${(0.63 * width).toFixed(2)}))`,
+      }}
     >
-      <span>~</span>
       {scales.map((scale) => (
         <OdometerColumn
           key={scale}
-          cells={Math.floor(max / scale) + 1}
-          step={Math.floor(value / scale)}
+          digit={Math.floor(value / scale) % 10}
+          leading={scale > 1 && value < scale}
         />
       ))}
     </div>
   );
 }
 
-interface LayoutItem {
-  key: string;
-  label: string;
-  hours: number | null;
+interface LayoutItem extends FunnelRow {
   row: number;
 }
 
 interface LayoutGroup {
   key: string;
   label: string;
-  hours: number;
+  note?: string;
   row: number;
   items: LayoutItem[];
 }
 
-function buildReceiptLayout(groups: EstimateGroup[]) {
+function buildReceiptLayout(groups: FunnelGroup[]) {
   let cursor = 6;
   const mapped: LayoutGroup[] = groups.map((group) => {
     const groupRow = (cursor += 1);
@@ -144,9 +147,9 @@ function buildReceiptLayout(groups: EstimateGroup[]) {
     return {
       key: group.key,
       label: group.label,
+      note: group.note,
       row: groupRow,
       items,
-      hours: items.reduce((acc, it) => acc + (it.hours ?? 0), 0),
     };
   });
   return { groups: mapped, rows: cursor + 1 };
@@ -178,11 +181,7 @@ function AsciiReceipt({
         <div key={group.key}>
           <ReceiptRow className="text-dark-grey justify-between">
             <span>{group.label}</span>
-            {group.hours > 0 ? (
-              <span>
-                ~{group.hours} {group.hours === 1 ? "hr" : "hrs"}
-              </span>
-            ) : null}
+            {group.note ? <span>{group.note}</span> : null}
           </ReceiptRow>
           {group.items.map((item) => (
             <ReceiptRow
@@ -194,11 +193,7 @@ function AsciiReceipt({
                 glyphs={DOT_FILL}
                 className={cn(FILL_CLASS, "min-w-[2ch]")}
               />
-              {item.hours ? (
-                <span>~{item.hours}</span>
-              ) : (
-                <span className="w-[1ch] text-center">∞</span>
-              )}
+              <span className="whitespace-nowrap">{item.value}</span>
             </ReceiptRow>
           ))}
           <ReceiptRow />
@@ -209,7 +204,7 @@ function AsciiReceipt({
   );
 }
 
-export function EstimateSection() {
+export function FunnelSection() {
   const triggerRef = useRef<HTMLDivElement>(null);
   const reduced = Boolean(useReducedMotion());
   const isLg = useIsLg(false);
@@ -220,15 +215,17 @@ export function EstimateSection() {
     offset: ["start start", "end start"],
   });
 
-  const layout = useMemo(() => buildReceiptLayout(ESTIMATE_DATA.groups), []);
+  const layout = useMemo(() => buildReceiptLayout(FUNNEL_DATA.groups), []);
   const allItems = useMemo(
     () => layout.groups.flatMap((g) => g.items),
     [layout.groups]
   );
-  const totalHours = useMemo(
-    () => allItems.reduce((sum, item) => sum + (item.hours ?? 0), 0),
+  const countedItems = useMemo(
+    () => allItems.filter((item) => item.count !== undefined),
     [allItems]
   );
+  const maxCount = Math.max(...countedItems.map((item) => item.count ?? 0));
+  const finalItem = countedItems.at(-1);
 
   const visibleRowCount = useSyncExternalStore(
     (cb) => scrollYProgress.on("change", cb),
@@ -238,18 +235,15 @@ export function EstimateSection() {
 
   const clampedRow = animateScroll ? visibleRowCount : layout.rows;
   const visibleItems = allItems.filter((item) => item.row <= clampedRow);
-  const revealedHours = visibleItems.reduce(
-    (sum, item) => sum + (item.hours ?? 0),
-    0
-  );
+  const currentItem = countedItems.filter((item) => item.row <= clampedRow).at(-1);
   const activeRow =
     clampedRow < layout.rows ? visibleItems.at(-1)?.row : undefined;
 
   return (
     <div
-      data-page-builder-section="estimateSection"
+      data-page-builder-section="funnelSection"
       data-dive-arrival="true"
-      data-minimap-presence="estimate"
+      data-minimap-presence="funnel"
       className="bg-off-white px-16 text-black lg:px-80"
     >
       <div
@@ -270,7 +264,7 @@ export function EstimateSection() {
         >
           <div className="relative z-2 flex flex-col gap-24">
             <h2 className="text-headline-10 font-medium text-balance">
-              <AnimatedText>{ESTIMATE_DATA.heading}</AnimatedText>
+              <AnimatedText>{FUNNEL_DATA.heading}</AnimatedText>
             </h2>
             <AnimatedText
               as="div"
@@ -278,24 +272,27 @@ export function EstimateSection() {
               className="text-body-20 text-dark-grey flex w-full max-w-440 flex-col gap-[1em]"
             >
               <div className="empty:h-lh" data-text="true">
-                {ESTIMATE_DATA.description}
+                {FUNNEL_DATA.description}
               </div>
             </AnimatedText>
           </div>
 
           <div
             data-minimap-pin="true"
-            className="bg-off-white top-0 z-1 -mt-48 flex flex-col gap-24 pt-96 pb-24 motion-safe:sticky lg:static lg:mt-0 lg:bg-transparent lg:p-0"
+            className="@container bg-off-white top-0 z-1 -mt-48 flex flex-col gap-24 pt-96 pb-24 motion-safe:sticky lg:static lg:mt-0 lg:bg-transparent lg:p-0"
           >
             <OdometerNumber
-              value={revealedHours}
-              max={totalHours}
+              value={currentItem?.count ?? 0}
+              max={maxCount}
+              label={`${finalItem?.value} ${finalItem?.label}`}
               className="-ml-8 lg:-ml-12"
             />
             <div className="text-caption-20 flex flex-wrap items-center gap-12 font-mono uppercase">
-              <span>{ESTIMATE_DATA.captionLabel}</span>
+              <span className="min-w-[9ch]">
+                {currentItem?.label ?? FUNNEL_DATA.startLabel}
+              </span>
               <span className="rounded-4 text-caption-10 inline-flex w-fit min-w-0 shrink-0 items-center gap-6 bg-current/10 px-6 py-4 font-mono leading-none tracking-wide whitespace-nowrap uppercase">
-                {ESTIMATE_DATA.captionBadge}
+                {FUNNEL_DATA.captionBadge}
               </span>
             </div>
           </div>
@@ -323,8 +320,8 @@ export function EstimateSection() {
             <div className="relative w-[round(down,100%,1ch)] lg:mx-auto lg:max-w-[56ch]">
               <div className="lg-tall:translate-y-[calc((1-var(--q))*100%)] [clip-path:inset(0_0_calc((1-var(--q))*100%)_0)]">
                 <AsciiReceipt
-                  title={ESTIMATE_DATA.receiptTitle}
-                  status={ESTIMATE_DATA.receiptStatus}
+                  title={FUNNEL_DATA.receiptTitle}
+                  status={FUNNEL_DATA.receiptStatus}
                   layout={layout}
                   activeRow={activeRow}
                 />
