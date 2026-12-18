@@ -14,6 +14,7 @@ const splitButtonStyles = cva(
     "text-body-10 font-mono uppercase",
     "*:data-text:rounded-8 *:data-text:inline-flex *:data-text:h-48 *:data-text:items-center *:data-text:px-20 lg:*:data-text:px-24",
     "*:data-connector:transition-colors *:data-text:transition-colors",
+    "transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97]",
     ODOMETER_TRIGGER_CLASS,
     "disabled:pointer-events-none disabled:opacity-50 disabled:grayscale",
   ],
@@ -134,6 +135,7 @@ const iconButtonStyles = cva(
     "*:data-label:rounded-4 *:data-label:inline-flex *:data-label:items-center *:data-label:justify-center",
     "*:data-icon:rounded-4 *:data-icon:inline-flex *:data-icon:items-center *:data-icon:justify-center",
     "*:data-connector:transition-colors *:data-icon:transition-colors *:data-label:transition-colors",
+    "transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97]",
   ],
   {
     variants: {

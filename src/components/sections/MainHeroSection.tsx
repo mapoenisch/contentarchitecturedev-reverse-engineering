@@ -35,8 +35,8 @@ const INITIAL_METRICS = {
 const SCROLL_RINGS = Array.from({ length: 3 }, (_, idx) => ({
   index: idx,
   style: {
-    "--ring-from": `${8 - 3.5 * idx}px`,
-    "--ring-to": `${8 - 3.5 * (idx + 1)}px`,
+    "--ring-from-scale": `${(0.2 + 0.35 * idx).toFixed(2)}`,
+    "--ring-to-scale": `${(0.2 + 0.35 * (idx + 1)).toFixed(2)}`,
     "--ring-from-opacity": idx !== 0 ? 0.8 : 0,
     "--ring-to-opacity": idx !== 2 ? 0.8 : 0,
   } as React.CSSProperties,
@@ -74,7 +74,7 @@ function ScrollDiveCue({ getTravel }: { getTravel: () => number }) {
           <span
             key={ring.index}
             style={ring.style}
-            className="animate-hero-scroll-cue absolute inset-(--ring-from) rounded-full border border-dotted border-current opacity-(--ring-from-opacity) motion-reduce:animate-none"
+            className="animate-hero-scroll-cue absolute inset-0 rounded-full border border-dotted border-current opacity-(--ring-from-opacity) motion-reduce:animate-none"
           />
         ))}
         <span className="bg-current absolute top-1/2 left-1/2 size-2 -translate-1/2" />
@@ -225,7 +225,7 @@ function MainHeroReel() {
         onClick={(e) => {
           if (e.target === dialogRef.current) closeModal();
         }}
-        className="m-auto w-full max-w-260 bg-transparent p-16 text-white backdrop:bg-black-deep/85 backdrop:backdrop-blur-sm lg:max-w-[960px]"
+        className="m-auto w-full max-w-260 scale-100 bg-transparent p-16 text-white opacity-100 transition-[opacity,transform] duration-250 ease-[cubic-bezier(0.23,1,0.32,1)] starting:scale-95 starting:opacity-0 backdrop:bg-black-deep/85 backdrop:backdrop-blur-sm motion-reduce:transition-none lg:max-w-[960px]"
       >
         <h2 id={titleId} className="sr-only">
           The Content Architecture reel

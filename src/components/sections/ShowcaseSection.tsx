@@ -77,7 +77,7 @@ function ShowcaseCard({ project }: { project: ShowcaseProject }) {
               ? { backgroundImage: `url(${project.lqip})`, backgroundSize: "cover" }
               : undefined
           }
-          className="pointer-events-none absolute inset-0 size-full object-cover opacity-0 transition-opacity duration-500 ease-out group-hover:opacity-100 group-data-[active=true]:opacity-100 motion-reduce:transition-none"
+          className="pointer-events-none absolute inset-0 size-full object-cover opacity-0 transition-opacity duration-250 ease-out [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100 group-data-[active=true]:opacity-100 motion-reduce:transition-none"
         />
       </div>
       <h3 className="text-caption-20 font-mono uppercase">
@@ -142,7 +142,7 @@ export function ShowcaseSection({ className }: { className?: string }) {
                     aria-hidden="true"
                     loading="lazy"
                     decoding="async"
-                    className="pointer-events-none absolute inset-0 size-full object-cover opacity-0 transition-opacity duration-500 ease-out group-hover:opacity-100 group-data-[active=true]:opacity-100 motion-reduce:transition-none"
+                    className="pointer-events-none absolute inset-0 size-full object-cover opacity-0 transition-opacity duration-250 ease-out [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100 group-data-[active=true]:opacity-100 motion-reduce:transition-none"
                   />
                 </div>
                 <div className="text-caption-10 min-w-0 flex-1 font-mono uppercase">

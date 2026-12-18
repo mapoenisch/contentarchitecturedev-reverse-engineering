@@ -1,8 +1,7 @@
 import type { CSSProperties } from "react";
 import { cn } from "@/lib/utils";
 
-export const ODOMETER_TRIGGER_CLASS =
-  "[--odometer-progress:0] motion-safe:hover:[--odometer-progress:1]";
+export const ODOMETER_TRIGGER_CLASS = "group/odometer";
 
 const GLYPH_POOL = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 
@@ -41,14 +40,13 @@ export function OdometerText({ text, className }: OdometerTextProps) {
             );
           }
 
-          const delayMs = glyphOffset * 28;
+          const delayMs = glyphOffset * 14;
           glyphOffset += 1;
           const glyphs = buildRollGlyphs(char, idx);
 
           const trackStyle: CSSProperties = {
-            transform: "translateY(calc(var(--odometer-progress, 0) * -5em))",
-            transitionDuration: "520ms",
-            transitionDelay: `calc(var(--odometer-progress, 0) * ${delayMs}ms)`,
+            transitionDuration: "240ms",
+            transitionDelay: `${delayMs}ms`,
             transitionTimingFunction: "cubic-bezier(0.23, 1, 0.32, 1)",
           };
 
@@ -61,7 +59,7 @@ export function OdometerText({ text, className }: OdometerTextProps) {
             >
               <span className="invisible">{char}</span>
               <span
-                className="motion-safe:transition-transform absolute inset-x-0 top-0 flex flex-col"
+                className="motion-safe:transition-transform [@media(hover:hover)_and_(pointer:fine)]:group-hover/odometer:-translate-y-[5em] absolute inset-x-0 top-0 flex flex-col"
                 style={trackStyle}
               >
                 {glyphs.map((glyph, stepIdx) => (

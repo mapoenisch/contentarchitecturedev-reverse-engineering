@@ -90,6 +90,7 @@ export function bindStagePointers({
     (e) => {
       const { localX, localY } = toLocal(e);
       positionBadge(localX, localY);
+      setIsHovering(true);
       onPointerMove?.(localX, localY);
     },
     { passive: true, signal }

@@ -83,9 +83,14 @@ export function LearnMoreDrawer() {
           <div className="fixed inset-0 z-50 flex justify-end">
             <m.div
               initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: reduced ? 0.01 : 0.28, ease: "easeOut" }}
+              animate={{
+                opacity: 1,
+                transition: { duration: reduced ? 0.01 : 0.25, ease: EASE_OUT_QUINT },
+              }}
+              exit={{
+                opacity: 0,
+                transition: { duration: reduced ? 0.01 : 0.16, ease: EASE_OUT_QUINT },
+              }}
               onClick={() => setOpened(false)}
               className="bg-black-deep/60 fixed inset-0 backdrop-blur-[2px]"
               aria-hidden="true"
@@ -96,12 +101,19 @@ export function LearnMoreDrawer() {
               aria-modal="true"
               aria-labelledby={titleId}
               initial={reduced ? { opacity: 1 } : { x: "100%" }}
-              animate={{ x: 0, opacity: 1 }}
-              exit={reduced ? { opacity: 0 } : { x: "100%" }}
-              transition={{
-                duration: reduced ? 0.01 : 0.42,
-                ease: EASE_OUT_QUINT,
+              animate={{
+                x: 0,
+                opacity: 1,
+                transition: { duration: reduced ? 0.01 : 0.4, ease: EASE_OUT_QUINT },
               }}
+              exit={
+                reduced
+                  ? { opacity: 0, transition: { duration: 0.01 } }
+                  : {
+                      x: "100%",
+                      transition: { duration: 0.22, ease: EASE_OUT_QUINT },
+                    }
+              }
               className="relative z-10 m-8 flex h-[calc(100svh-16px)] w-full max-w-[680px] lg:m-16 lg:h-[calc(100svh-32px)]"
             >
               <Panel
@@ -126,7 +138,7 @@ export function LearnMoreDrawer() {
                       type="button"
                       onClick={() => setOpened(false)}
                       aria-label="Close"
-                      className="rounded-4 flex size-32 shrink-0 cursor-pointer items-center justify-center bg-black font-mono text-white transition-colors hover:bg-black-deep"
+                      className="rounded-4 flex size-32 shrink-0 cursor-pointer items-center justify-center bg-black font-mono text-white transition-[colors,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-black-deep active:scale-[0.97]"
                     >
                       ✕
                     </button>

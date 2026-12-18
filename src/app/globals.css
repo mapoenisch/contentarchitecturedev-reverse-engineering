@@ -115,7 +115,7 @@
   --radius-12: calc(var(--spacing) * 12);
   --radius-full: 9999px;
 
-  --animate-fade-in: fadeIn 0.4s ease-in-out;
+  --animate-fade-in: fadeIn 200ms cubic-bezier(0.23, 1, 0.32, 1);
   --animate-cursor-blink: cursorBlink 0.9s steps(1, end) infinite;
   --animate-status-ping: statusPing 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
   --animate-hero-scroll-cue: heroScrollCue 1.44s steps(8, end) infinite;
@@ -272,11 +272,11 @@ html[data-keyboard-focus] :where(a[href], button, select, summary, [tabindex]:no
 
 @keyframes heroScrollCue {
   0% {
-    inset: var(--ring-from);
+    transform: scale(var(--ring-from-scale));
     opacity: var(--ring-from-opacity);
   }
   to {
-    inset: var(--ring-to);
+    transform: scale(var(--ring-to-scale));
     opacity: var(--ring-to-opacity);
   }
 }
@@ -351,8 +351,10 @@ html[data-keyboard-focus] :where(a[href], button, select, summary, [tabindex]:no
   animation-name: marqyL;
 }
 
-[data-marqy][data-pause-on-hover]:hover > [data-marqy-inner] > [data-marqy-content] {
-  animation-play-state: paused;
+@media (hover: hover) and (pointer: fine) {
+  [data-marqy][data-pause-on-hover]:hover > [data-marqy-inner] > [data-marqy-content] {
+    animation-play-state: paused;
+  }
 }
 
 [data-marqy-item] {
