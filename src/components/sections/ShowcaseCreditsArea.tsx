@@ -154,7 +154,7 @@ function CreditsCard({
     const el = innerRef.current;
     if (!el) return;
     const ro = new ResizeObserver(([entryObs]) => {
-      if (entryObs) setHeight(entryObs.contentRect.height);
+      if (entryObs) setHeight((entryObs.target as HTMLElement).offsetHeight);
     });
     ro.observe(el);
     return () => ro.disconnect();
