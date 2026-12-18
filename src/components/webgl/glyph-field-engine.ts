@@ -682,7 +682,7 @@ export function createGlyphFieldStage(
           }
           targetMouse[0] = cx;
           targetMouse[1] = cy;
-          if (msg.kind === "enter") {
+          if (msg.kind === "enter" || targetMouseInfluence === 0) {
             const mArr = uMouse.value as Float32Array;
             mArr[0] = cx;
             mArr[1] = cy;

@@ -66,7 +66,7 @@ function GithubAvatarStack({
             height={32}
             loading="lazy"
             decoding="async"
-            className="bg-mid-grey ring-off-white size-32 shrink-0 rounded-full object-cover ring-2 outline -outline-offset-1 outline-black/15 grayscale transition-[filter] duration-300 ease-out group-hover:grayscale-0 motion-reduce:transition-none"
+            className="bg-mid-grey ring-off-white size-32 shrink-0 rounded-full object-cover ring-2 outline -outline-offset-1 outline-black/15 grayscale transition-[filter] duration-200 ease-out [@media(hover:hover)_and_(pointer:fine)]:group-hover:grayscale-0 motion-reduce:transition-none"
           />
         </m.div>
       ))}
@@ -125,7 +125,7 @@ function SwappingSlot({
             transition={
               reduced
                 ? { duration: 0 }
-                : { duration: 0.7, delay, ease: EASE_OUT_QUINT }
+                : { duration: 0.28, delay, ease: EASE_OUT_QUINT }
             }
             className="col-start-1 row-start-1"
           >
@@ -248,7 +248,7 @@ function EditionTicket() {
                       }
                     }}
                     className={cn(
-                      "rounded-4 relative flex h-40 flex-1 cursor-pointer items-center justify-center px-20 uppercase transition-colors lg:flex-none",
+                      "rounded-4 relative flex h-40 flex-1 cursor-pointer items-center justify-center px-20 uppercase transition-[colors,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] lg:flex-none",
                       active
                         ? "text-black"
                         : "text-ghost-grey hover:text-white"

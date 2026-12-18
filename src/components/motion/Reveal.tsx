@@ -34,7 +34,7 @@ export function AnimatedText({
   children,
   className,
   animationDelay = 0,
-  duration = 0.72,
+  duration = 0.35,
   as = "span",
 }: AnimatedTextProps) {
   const ref = useRef<HTMLDivElement>(null);
@@ -79,7 +79,7 @@ interface AnimatedContentProps {
 export function AnimatedContent({
   children,
   className,
-  duration = 1,
+  duration = 0.4,
   animationDelay = 0,
 }: AnimatedContentProps) {
   const ref = useRef<HTMLDivElement>(null);
@@ -353,8 +353,8 @@ export function AnimatedDigits({
             initial={turn > 0 ? { y: "100%" } : false}
             animate={{ y: "0%" }}
             transition={{
-              duration: 0.65,
-              delay: idx * 0.04,
+              duration: 0.28,
+              delay: idx * 0.025,
               ease: EASE_OUT_QUINT,
             }}
             className="col-start-1 row-start-1 block"

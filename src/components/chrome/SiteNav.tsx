@@ -9,7 +9,7 @@ import { OdometerText, ODOMETER_TRIGGER_CLASS } from "@/components/ui/OdometerTe
 import { Panel } from "@/components/ui/Panel";
 import { StatusPing } from "@/components/ui/StatusPing";
 import { ViewportMount } from "@/components/motion/ViewportMount";
-import { EASE_IN_OUT_QUART, EASE_OUT_QUINT } from "@/lib/easings";
+import { EASE_OUT_QUINT } from "@/lib/easings";
 import { cn, scrollToTarget } from "@/lib/utils";
 
 const THRESHOLDS = Array.from({ length: 21 }, (_, i) => i / 20);
@@ -224,14 +224,19 @@ function MobileNav({
     };
   }, [open]);
 
-  const panelTransition = {
-    duration: reduced ? 0.01 : 0.32,
-    ease: EASE_IN_OUT_QUART,
+  const panelEnterTransition = {
+    duration: reduced ? 0.01 : 0.22,
+    ease: EASE_OUT_QUINT,
+  };
+
+  const panelExitTransition = {
+    duration: reduced ? 0.01 : 0.15,
+    ease: EASE_OUT_QUINT,
   };
 
   const listVariants = {
     open: {
-      transition: reduced ? {} : { staggerChildren: 0.05, delayChildren: 0.08 },
+      transition: reduced ? {} : { staggerChildren: 0.04, delayChildren: 0.04 },
     },
     closed: {},
   };
@@ -242,9 +247,9 @@ function MobileNav({
       x: 0,
       transition: reduced
         ? { duration: 0 }
-        : { duration: 0.32, ease: EASE_OUT_QUINT },
+        : { duration: 0.22, ease: EASE_OUT_QUINT },
     },
-    closed: reduced ? { opacity: 1, x: 0 } : { opacity: 0, x: -8 },
+    closed: reduced ? { opacity: 1, x: 0 } : { opacity: 0, x: -6 },
   };
 
   return (
@@ -270,7 +275,7 @@ function MobileNav({
             onClick={() => setOpen((prev) => !prev)}
             aria-expanded={open}
             aria-label={open ? "Close menu" : "Open menu"}
-            className="group flex flex-1 cursor-pointer items-center justify-between gap-24 pl-12 text-white"
+            className="group flex flex-1 cursor-pointer items-center justify-between gap-24 pl-12 text-white transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97]"
           >
             <span>Menu</span>
             <span
@@ -282,7 +287,7 @@ function MobileNav({
                 className="absolute h-10 w-px bg-current"
                 initial={false}
                 animate={{ rotate: open ? 90 : 0 }}
-                transition={panelTransition}
+                transition={open ? panelEnterTransition : panelExitTransition}
               />
             </span>
           </button>
@@ -292,10 +297,29 @@ function MobileNav({
           {open && (
             <m.div
               key="mobile-menu"
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: "auto", opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              transition={panelTransition}
+              initial={
+                reduced
+                  ? { opacity: 0 }
+                  : { clipPath: "inset(0 0 100% 0)", opacity: 0 }
+              }
+              animate={
+                reduced
+                  ? { opacity: 1, transition: panelEnterTransition }
+                  : {
+                      clipPath: "inset(0 0 0% 0)",
+                      opacity: 1,
+                      transition: panelEnterTransition,
+                    }
+              }
+              exit={
+                reduced
+                  ? { opacity: 0, transition: panelExitTransition }
+                  : {
+                      clipPath: "inset(0 0 100% 0)",
+                      opacity: 0,
+                      transition: panelExitTransition,
+                    }
+              }
             >
               <m.div
                 className="mt-4 flex flex-col border-t border-white/10 pt-4"
@@ -317,7 +341,7 @@ function MobileNav({
                           setOpen(false);
                         }}
                         className={cn(
-                          "flex w-fit items-center gap-8 py-6 transition-colors duration-300",
+                          "flex w-fit items-center gap-8 py-6 transition-colors duration-200",
                           isActive ? "text-white" : "text-white/55 hover:text-white"
                         )}
                       >
@@ -453,7 +477,7 @@ export function SiteNav({
                         handleLinkClick(link);
                       }}
                       className={cn(
-                        "relative z-1 flex h-30 items-center px-12 whitespace-nowrap transition-colors duration-300",
+                        "relative z-1 flex h-30 items-center px-12 whitespace-nowrap transition-colors duration-200",
                         ODOMETER_TRIGGER_CLASS,
                         isActive ? "text-white" : "text-white/55 hover:text-white"
                       )}

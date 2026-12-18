@@ -18,7 +18,7 @@ interface SlideItem {
 }
 
 const NAV_BTN_CLASS =
-  "flex size-44 cursor-pointer items-center justify-center font-mono text-body-20 text-white/50 leading-none transition-colors hover:text-white disabled:pointer-events-none disabled:text-white/15";
+  "flex size-44 cursor-pointer items-center justify-center font-mono text-body-20 text-white/50 leading-none transition-[colors,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:text-white active:scale-[0.97] disabled:pointer-events-none disabled:text-white/15";
 
 export function TestimonialsCarousel({
   slides,

@@ -69,7 +69,7 @@ function OdometerColumn({ cells, step }: { cells: number; step: number }) {
       <m.span
         initial={false}
         animate={{ y: `${(-step / cells) * 100}%` }}
-        transition={{ duration: 0.7, ease: EASE_OUT_QUINT }}
+        transition={{ duration: 0.28, ease: EASE_OUT_QUINT }}
         className="absolute inset-x-0 top-0 flex flex-col items-center"
       >
         {digits.map((num) => (

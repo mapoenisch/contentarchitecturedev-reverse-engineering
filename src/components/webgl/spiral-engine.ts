@@ -746,7 +746,7 @@ export function createSpiralStage(
           const worldY = (ndcY - centerArr[1]) / fitArr[1];
           targetMouse[0] = worldX;
           targetMouse[1] = worldY;
-          if (msg.kind === "enter") {
+          if (msg.kind === "enter" || targetMouseInf === 0) {
             const mArr = uMouse.value as Float32Array;
             mArr[0] = worldX;
             mArr[1] = worldY;
