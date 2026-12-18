@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
 import { AnimatePresence, m } from "motion/react";
 import { useLenis } from "lenis/react";
 import { ANNOUNCEMENT_TEXT, type NavLinkItem } from "@/content/site-data";
@@ -191,10 +192,12 @@ function MobileNav({
   links,
   activeKey,
   announcement,
+  homeLink,
   onNavigate,
   className,
 }: {
   links: ResolvedLink[];
+  homeLink: { href: string; "aria-label": string };
   activeKey: string | null;
   announcement?: string;
   onNavigate: (link: ResolvedLink) => void;
@@ -261,9 +264,9 @@ function MobileNav({
       <div className="rounded-4 flex w-fit min-w-160 flex-col overflow-hidden bg-black p-4 ring-1 ring-white/10">
         <div className="flex items-center">
           <a
-            href="#top"
-            aria-label="Zum Seitenanfang"
+            {...homeLink}
             onClick={(e) => {
+              if (homeLink.href !== "#top") return;
               e.preventDefault();
               window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
             }}
@@ -379,11 +382,19 @@ export function SiteNav({
   announcement = ANNOUNCEMENT_TEXT,
 }: SiteNavProps) {
   const lenis = useLenis();
+  const pathname = usePathname();
+  const isHome = pathname === "/";
+  const homeLink = isHome
+    ? { href: "#top", "aria-label": "Zum Seitenanfang" }
+    : { href: "/", "aria-label": "Zur Startseite" };
   const reduced = Boolean(useReducedMotion());
 
   const resolvedLinks: ResolvedLink[] = links.map((link, idx) => {
     const hashIdx = link.href.indexOf("#");
-    const sectionId = hashIdx !== -1 ? link.href.slice(hashIdx + 1) : null;
+    // Nur Anker dieser Seite werden gescrollt, alle anderen sind normale Links.
+    const samePage =
+      hashIdx === 0 || (hashIdx > 0 && link.href.slice(0, hashIdx) === pathname);
+    const sectionId = samePage ? link.href.slice(hashIdx + 1) : null;
     return {
       ...link,
       key: `${idx}-${link.href}`,
@@ -439,9 +450,9 @@ export function SiteNav({
             <ul className="text-caption-10 relative flex items-center font-mono uppercase">
               <m.li className="mr-4" {...fadeItem(0)}>
                 <a
-                  href="#top"
-                  aria-label="Zum Seitenanfang"
+                  {...homeLink}
                   onClick={(e) => {
+                    if (!isHome) return;
                     e.preventDefault();
                     if (lenis) {
                       lenis.scrollTo(0, { immediate: reduced });
@@ -509,6 +520,7 @@ export function SiteNav({
             links={resolvedLinks}
             activeKey={activeKey}
             announcement={announcement}
+            homeLink={homeLink}
             onNavigate={handleLinkClick}
             className="lg:hidden"
           />

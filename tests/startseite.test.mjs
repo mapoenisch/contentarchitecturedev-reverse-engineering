@@ -22,7 +22,7 @@ import {
   HERO_DATA,
   NAV_LINKS,
 } from "../src/content/site-data.ts";
-import { portfolioLink } from "../src/lib/routes.ts";
+import { LOCAL_PATHS, portfolioLink } from "../src/lib/routes.ts";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const ANCHORS = ["#top", "#kompetenzen", "#arbeitsproben", "#profil", "#kontakt"];
@@ -90,8 +90,8 @@ test("Kontakt, Lebenslauf und Nachweise sind direkt verlinkt", () => {
 });
 
 test("noch fehlende Unterseiten zeigen auf die Live-Seite", () => {
-  assert.deepEqual(portfolioLink("/cases/leadpilot"), {
-    href: "https://marc-poenisch.de/cases/leadpilot",
+  assert.deepEqual(portfolioLink("/cases/lead-routing"), {
+    href: "https://marc-poenisch.de/cases/lead-routing",
     target: "_blank",
     rel: "noopener noreferrer",
   });
@@ -109,7 +109,7 @@ test("alle lokalen Dateien und Anker existieren", () => {
   ]);
   assert.ok(hrefs.length > 15);
   for (const href of hrefs) {
-    if (/^(https:|mailto:)/.test(href)) continue;
+    if (/^(https:|mailto:)/.test(href) || LOCAL_PATHS.includes(href)) continue;
     if (href.includes("#")) {
       assert.ok(ANCHORS.includes(href.slice(href.indexOf("#"))), href);
     } else {

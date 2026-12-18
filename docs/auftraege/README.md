@@ -10,14 +10,14 @@ Grundlage ist der [Design-Integrationsplan](../revopsportfolio-design-integratio
 
 | Nr. | Teilauftrag | Ergebnis | Schritt im Plan | Stand |
 | --- | --- | --- | --- | --- |
-| 1 | [Startseite mit echten Inhalten](2026-12-18-teilauftrag-1-startseite.md) | Komplette deutsche Startseite, drei Projektkarten, Kontaktwege | 1 | Gebaut, Abnahme offen |
-| 2 | LeadPilot-Detailseite | `/cases/leadpilot` mit Walkthrough, v4.0-Ansichten, Analyse und Belegen. Die Vorlage trägt auch die anderen Fälle. | 1 | Offen |
+| 1 | [Startseite mit echten Inhalten](2026-12-18-teilauftrag-1-startseite.md) | Komplette deutsche Startseite, drei Projektkarten, Kontaktwege | 1 | Gebaut und gemergt (PR #4), Abnahme offen |
+| 2 | [LeadPilot-Detailseite](2026-12-18-teilauftrag-2-leadpilot.md) | `/cases/leadpilot` mit Walkthrough, v4.0-Ansichten, Analyse und Belegen. Die Vorlage trägt auch die anderen Fälle. | 1 | Gebaut, Abnahme offen |
 | 3 | Lead-Routing und KI-Prospecting | Beide Detailseiten mit Demo, Testbericht und Profilvergleich | 2 | Offen |
 | 4 | Chronik, Nachweise, Hinweise | `/leadpilot`, `/nachweise`, `/hinweise`, 404-Seite, Metadaten je Seite | 2 | Offen |
 | 5 | Bewegung und Medien | Projektbilder auf Touch-Geräten sofort sichtbar, Karteninteraktion, Prüfung bei reduzierter Bewegung | 3 | Offen |
 | 6 | Übernahme ins RevOpsPortfolio | Vierte Variante mit Inhaltsabgleich und Build-Matrix, Gesamtabnahme | 4 | Offen |
 
-Die im Plan vorgesehene Abnahme von Startseite und LeadPilot-Detailseite folgt nach Teilauftrag 2.
+Als Nächstes steht die im Plan vorgesehene Abnahme von Startseite und LeadPilot-Detailseite an.
 
 ## Vor Teilauftrag 6 zu entscheiden
 

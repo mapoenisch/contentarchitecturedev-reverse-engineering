@@ -1,7 +1,8 @@
 // Inhalte der Startseite. Zahlen und Fakten kommen aus portfolio/content.ts.
 // Profil-, Kontakt- und Galerietexte stammen aus gtm-portfolio/src/App.tsx im RevOpsPortfolio.
 
-import { cases, certificates, profile } from "./portfolio/content.ts";
+import { getCase, keepUnits, numberFormat } from "./helpers.ts";
+import { certificates, profile } from "./portfolio/content.ts";
 import { portfolioLink } from "../lib/routes.ts";
 
 export interface NavLinkItem {
@@ -27,6 +28,20 @@ export interface FunnelGroup {
   items: FunnelRow[];
 }
 
+/** Inhalt eines Abschnitts mit gedrucktem Beleg und Zählwerk. */
+export interface ReceiptData {
+  heading: string;
+  description: string;
+  /** Beschriftung des Zählwerks, bevor die erste Zeile gedruckt ist. */
+  startLabel: string;
+  captionBadge: string;
+  /** Endstand des Zählwerks für Screenreader. */
+  counterLabel: string;
+  receiptTitle: string;
+  receiptStatus: string;
+  groups: FunnelGroup[];
+}
+
 export interface BenefitItem {
   id: string;
   number: string;
@@ -46,19 +61,6 @@ export interface ContactOption {
   highlight: string;
   note: string;
   action: { left: string; right: string; href: string; target?: "_blank"; rel?: string };
-}
-
-const numberFormat = new Intl.NumberFormat("de-DE");
-
-/** Hält Zahl und Einheit im Fließtext zusammen. */
-function keepUnits(text: string): string {
-  return text.replace(/ ([%€])/g, "\u00a0$1");
-}
-
-function getCase(slug: string) {
-  const found = cases.find((c) => c.slug === slug);
-  if (!found) throw new Error(`Fall fehlt in content.ts: ${slug}`);
-  return found;
 }
 
 const leadpilot = getCase("leadpilot");
@@ -116,11 +118,12 @@ export const HERO_DATA = {
   reelCaptionsSrc: "/media/videos/leadpilot.vtt",
 };
 
-export const FUNNEL_DATA = {
+export const FUNNEL_DATA: ReceiptData = {
   heading: `${revenue.findings[0].title}.`,
   description: keepUnits(`Aus ${stage("Testversionen").value} Testversionen wurden ${stage("Neukunden").value} Kunden. Das sind ${trialToPaid.value}, das Ziel lag bei ${trialToPaid.target.replace("Ziel ", "")}. LeadPilot ist ein fiktives B2B-SaaS-Unternehmen, alle Werte sind Szenariodaten.`),
   startLabel: "Leads",
   captionBadge: "LeadPilot 2025 · fiktiv",
+  counterLabel: `${stage("Neukunden").value} Neukunden`,
   receiptTitle: "LeadPilot-Funnel",
   receiptStatus: "Geschäftsjahr 2025",
   groups: [
@@ -180,7 +183,7 @@ export const FUNNEL_DATA = {
         { key: "quelle", label: "Faktenblatt", value: "v1.2" },
       ],
     },
-  ] as FunnelGroup[],
+  ],
 };
 
 export const BENEFITS_DATA = {

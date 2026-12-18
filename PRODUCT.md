@@ -22,7 +22,7 @@ Bewerbungsportfolio von Marc Pönisch als vierte Designvariante des RevOpsPortfo
 
 - **Animationen, Seitenaufbau und Gestaltung der Referenz bleiben erhalten.** Ausgetauscht werden Inhalte, Medien und Wortmarke.
 - **Eine Inhaltsquelle:** Texte, Zahlen und Medien kommen aus `inhalte/` im RevOpsPortfolio (`npm run inhalte`). Kopierte Dateien hier nie von Hand ändern.
-- **Unterseiten:** `src/lib/routes.ts` führt die vorhandenen Seiten. Alle anderen Pfade zeigen auf die Live-Seite.
+- **Unterseiten:** `src/lib/routes.ts` führt die vorhandenen Seiten, `src/content/case-data.ts` die Inhalte der Detailseiten. Alle anderen Pfade zeigen auf die Live-Seite.
 - **Reduzierte Bewegung:** Inhalte und Reihenfolge bleiben vollständig sichtbar.
 
 ## Evidence on Hand
