@@ -366,4 +366,3 @@ export function AnimatedDigits({
     </span>
   );
 }
-
