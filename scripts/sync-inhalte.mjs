@@ -20,10 +20,18 @@ const QUELLE =
 // [Pfad in inhalte/, Pfad in diesem Repo]. Neue Medien hier eintragen.
 const DATEIEN = [
   ["src/content.ts", "src/content/portfolio/content.ts"],
+  ["public/data/media.json", "src/content/portfolio/media.json"],
   ...[
     "downloads/Marc-Poenisch-Lebenslauf.pdf",
     "images/marc.webp",
     "media/leadpilot-funnel-v4.webp",
+    "media/leadpilot-scenario-compare-v4.webp",
+    "media/leadpilot-arr-details-v4.webp",
+    "media/leadpilot-sla.webp",
+    "media/leadpilot-channels.webp",
+    "media/leadpilot-unit-economics.webp",
+    "media/leadpilot-dashboard.webp",
+    "media/diagrams/leadpilot.svg",
     "media/lead-routing-detail.webp",
     "media/ki-prospecting.webp",
     "media/videos/leadpilot.mp4",

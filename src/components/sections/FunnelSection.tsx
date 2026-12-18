@@ -1,27 +1,19 @@
 "use client";
 
-import { useMemo, useRef, useSyncExternalStore } from "react";
+import { Fragment, useMemo, useRef, useSyncExternalStore } from "react";
 import { m, useScroll } from "motion/react";
-import { FUNNEL_DATA, type FunnelGroup, type FunnelRow } from "@/content/site-data";
+import type { FunnelGroup, FunnelRow, ReceiptData } from "@/content/site-data";
 import { AnimatedText } from "@/components/motion/Reveal";
+import {
+  DASH_FILL,
+  DOT_FILL,
+  FILL_CLASS,
+  RepeatFill,
+} from "@/components/ui/RepeatFill";
 import { EASE_OUT_QUINT } from "@/lib/easings";
 import { useIsLg } from "@/hooks/useMediaQuery";
 import { cn } from "@/lib/utils";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
-
-const DASH_FILL = "-".repeat(96);
-const DOT_FILL = ".".repeat(96);
-const FILL_CLASS = "min-w-0 flex-1 overflow-hidden whitespace-nowrap";
-
-function RepeatFill({ glyphs, className }: { glyphs: string; className?: string }) {
-  return (
-    <span
-      aria-hidden="true"
-      data-fill={glyphs}
-      className={cn("text-current/35 before:content-[attr(data-fill)]", className)}
-    />
-  );
-}
 
 function ReceiptDashBorder() {
   return (
@@ -103,21 +95,29 @@ function OdometerNumber({
     [width]
   );
 
+  // Ab fünf Stellen trennt ein Punkt die Tausender, damit die Zahl lesbar bleibt.
+  const grouped = width > 4;
+  const span = 0.63 * width + (grouped ? 0.3 * Math.floor((width - 1) / 3) : 0);
+
   return (
     <div
       role="img"
       aria-label={label}
       className={cn("text-display-10 flex", className)}
       style={{
-        fontSize: `min(var(--text-display-10), calc(100cqi / ${(0.63 * width).toFixed(2)}))`,
+        fontSize: `min(var(--text-display-10), calc(100cqi / ${span.toFixed(2)}))`,
       }}
     >
       {scales.map((scale) => (
-        <OdometerColumn
-          key={scale}
-          digit={Math.floor(value / scale) % 10}
-          leading={scale > 1 && value < scale}
-        />
+        <Fragment key={scale}>
+          <OdometerColumn
+            digit={Math.floor(value / scale) % 10}
+            leading={scale > 1 && value < scale}
+          />
+          {grouped && scale > 1 && Math.log10(scale) % 3 === 0 && (
+            <span className={cn("-mx-[0.02em]", value < scale && "opacity-12")}>.</span>
+          )}
+        </Fragment>
       ))}
     </div>
   );
@@ -204,7 +204,14 @@ function AsciiReceipt({
   );
 }
 
-export function FunnelSection() {
+interface FunnelSectionProps {
+  data: ReceiptData;
+  id?: string;
+  /** Der Abschnitt wird aus der Hero-Spirale heraus aufgedeckt (nur Startseite). */
+  diveArrival?: boolean;
+}
+
+export function FunnelSection({ data, id, diveArrival = false }: FunnelSectionProps) {
   const triggerRef = useRef<HTMLDivElement>(null);
   const reduced = Boolean(useReducedMotion());
   const isLg = useIsLg(false);
@@ -215,7 +222,7 @@ export function FunnelSection() {
     offset: ["start start", "end start"],
   });
 
-  const layout = useMemo(() => buildReceiptLayout(FUNNEL_DATA.groups), []);
+  const layout = useMemo(() => buildReceiptLayout(data.groups), [data.groups]);
   const allItems = useMemo(
     () => layout.groups.flatMap((g) => g.items),
     [layout.groups]
@@ -225,7 +232,6 @@ export function FunnelSection() {
     [allItems]
   );
   const maxCount = Math.max(...countedItems.map((item) => item.count ?? 0));
-  const finalItem = countedItems.at(-1);
 
   const visibleRowCount = useSyncExternalStore(
     (cb) => scrollYProgress.on("change", cb),
@@ -242,8 +248,9 @@ export function FunnelSection() {
   return (
     <div
       data-page-builder-section="funnelSection"
-      data-dive-arrival="true"
-      data-minimap-presence="funnel"
+      id={id}
+      data-dive-arrival={diveArrival || undefined}
+      data-minimap-presence={diveArrival ? "funnel" : undefined}
       className="bg-off-white px-16 text-black lg:px-80"
     >
       <div
@@ -264,7 +271,7 @@ export function FunnelSection() {
         >
           <div className="relative z-2 flex flex-col gap-24">
             <h2 className="text-headline-10 font-medium text-balance">
-              <AnimatedText>{FUNNEL_DATA.heading}</AnimatedText>
+              <AnimatedText>{data.heading}</AnimatedText>
             </h2>
             <AnimatedText
               as="div"
@@ -272,7 +279,7 @@ export function FunnelSection() {
               className="text-body-20 text-dark-grey flex w-full max-w-440 flex-col gap-[1em]"
             >
               <div className="empty:h-lh" data-text="true">
-                {FUNNEL_DATA.description}
+                {data.description}
               </div>
             </AnimatedText>
           </div>
@@ -284,15 +291,15 @@ export function FunnelSection() {
             <OdometerNumber
               value={currentItem?.count ?? 0}
               max={maxCount}
-              label={`${finalItem?.value} ${finalItem?.label}`}
+              label={data.counterLabel}
               className="-ml-8 lg:-ml-12"
             />
             <div className="text-caption-20 flex flex-wrap items-center gap-12 font-mono uppercase">
               <span className="min-w-[9ch]">
-                {currentItem?.label ?? FUNNEL_DATA.startLabel}
+                {currentItem?.label ?? data.startLabel}
               </span>
               <span className="rounded-4 text-caption-10 inline-flex w-fit min-w-0 shrink-0 items-center gap-6 bg-current/10 px-6 py-4 font-mono leading-none tracking-wide whitespace-nowrap uppercase">
-                {FUNNEL_DATA.captionBadge}
+                {data.captionBadge}
               </span>
             </div>
           </div>
@@ -320,8 +327,8 @@ export function FunnelSection() {
             <div className="relative w-[round(down,100%,1ch)] lg:mx-auto lg:max-w-[56ch]">
               <div className="lg-tall:translate-y-[calc((1-var(--q))*100%)] [clip-path:inset(0_0_calc((1-var(--q))*100%)_0)]">
                 <AsciiReceipt
-                  title={FUNNEL_DATA.receiptTitle}
-                  status={FUNNEL_DATA.receiptStatus}
+                  title={data.receiptTitle}
+                  status={data.receiptStatus}
                   layout={layout}
                   activeRow={activeRow}
                 />

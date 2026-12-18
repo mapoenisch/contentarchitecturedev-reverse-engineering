@@ -22,7 +22,21 @@ const BILDER = {
   marc: { src: "/images/marc.webp", cols: 32, rows: 18, aspect: 1, focusY: 0 },
 };
 
-async function raster({ src, cols, rows, aspect, focusY, invert = false }) {
+/**
+ * Raster der Detailseiten. Sie liegen in einer eigenen Datei, damit die Startseite sie nicht mitlädt.
+ * Schlüssel ist der Bildpfad, das Raster zeigt immer das ganze Bild.
+ */
+const FALL_BILDER = {
+  "/media/leadpilot-funnel-v4.webp": { cols: 128, aspect: 1440 / 1900 },
+  "/media/leadpilot-scenario-compare-v4.webp": { cols: 110, aspect: 1100 / 968 },
+  "/media/leadpilot-arr-details-v4.webp": { cols: 110, aspect: 1440 / 1000 },
+};
+/** Höhe einer Zelle im Verhältnis zur Breite, wie bei den Rastern der Startseite. */
+const ZELLE = 1.82;
+/** Hellt die dunklen Dashboards auf, damit ihr Aufbau im Raster erkennbar ist. */
+const FALL_GAMMA = 0.6;
+
+async function raster({ src, cols, rows, aspect, focusY, invert = false, gamma = 1 }) {
   const bild = sharp(join(ROOT, "public", src));
   const { width, height } = await bild.metadata();
   const cropHeight = Math.min(height, Math.round(width / aspect));
@@ -43,7 +57,7 @@ async function raster({ src, cols, rows, aspect, focusY, invert = false }) {
   let cells = "";
   for (let i = 0; i < cols * rows; i++) {
     const value = data[i * info.channels] / 255;
-    const level = Math.round((invert ? 1 - value : value) * (LEVELS - 1));
+    const level = Math.round((invert ? 1 - value : value) ** gamma * (LEVELS - 1));
     cells += String.fromCharCode(33 + level);
   }
   return { cells, cols, rows, levels: LEVELS, aspect, src, focusY };
@@ -51,6 +65,12 @@ async function raster({ src, cols, rows, aspect, focusY, invert = false }) {
 
 const eintraege = {};
 for (const [key, spec] of Object.entries(BILDER)) eintraege[key] = await raster(spec);
+
+const fallEintraege = {};
+for (const [src, { cols, aspect }] of Object.entries(FALL_BILDER)) {
+  const rows = Math.round(cols / aspect / ZELLE);
+  fallEintraege[src] = await raster({ src, cols, rows, aspect, focusY: 0, gamma: FALL_GAMMA });
+}
 
 writeFileSync(
   join(ROOT, "src/content/ascii-art.ts"),
@@ -71,4 +91,14 @@ export interface AsciiArtSpec {
 export const ASCII_ART = ${JSON.stringify(eintraege, null, 2)} satisfies Record<string, AsciiArtSpec>;
 `
 );
-console.log(`${Object.keys(eintraege).length} ASCII-Raster geschrieben.`);
+writeFileSync(
+  join(ROOT, "src/content/ascii-art-cases.ts"),
+  `// Erzeugt von scripts/build-ascii.mjs. Nicht von Hand ändern.
+
+import type { AsciiArtSpec } from "./ascii-art.ts";
+
+/** Raster der Detailseiten, Schlüssel ist der Bildpfad. */
+export const CASE_ASCII: Record<string, AsciiArtSpec> = ${JSON.stringify(fallEintraege, null, 2)};
+`
+);
+console.log(`${Object.keys(eintraege).length + Object.keys(fallEintraege).length} ASCII-Raster geschrieben.`);

@@ -107,8 +107,10 @@ export function SplitButton({
         onClick={(e) => {
           onClick?.(e);
           if (href.startsWith("/#") || href.startsWith("#")) {
-            e.preventDefault();
             const hash = href.slice(href.indexOf("#"));
+            // Auf Unterseiten führt /#… zurück zur Startseite, dann übernimmt der Browser.
+            if (!document.querySelector(hash)) return;
+            e.preventDefault();
             scrollToTarget(hash, { lenis });
           }
         }}

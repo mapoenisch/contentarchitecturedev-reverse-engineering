@@ -4,7 +4,7 @@ const LIVE_ORIGIN = "https://marc-poenisch.de";
  * Unterseiten, die es in dieser Variante schon gibt. Mit jedem Teilauftrag kommt
  * der neue Pfad hier dazu, alle übrigen Pfade zeigen bis dahin auf die Live-Seite.
  */
-const LOCAL_PATHS: readonly string[] = ["/"];
+export const LOCAL_PATHS: readonly string[] = ["/", "/cases/leadpilot"];
 
 export interface PortfolioLink {
   href: string;
