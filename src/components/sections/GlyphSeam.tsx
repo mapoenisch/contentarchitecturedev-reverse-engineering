@@ -1,18 +1,18 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
+import { useMotionValueEvent, useScroll } from "motion/react";
 import {
   BENEFITS_BG_COLOR,
   monoFont,
   smoothstep,
 } from "@/components/webgl/constants";
+import { SEAM_PHRASE } from "@/content/glyph-phrases";
 import { cn, mergeRefs } from "@/lib/utils";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 const COLOR_LIGHT = "#f1eee7";
 const COLOR_DARK = "#232323";
-const SEAM_PHRASE =
-  "THE CONTENT ARCHITECTURE · SCHEMA · GROQ · PAGE BUILDER · SECTIONS · TYPEGEN · NEXT 16.X · ASTRO 7.X · SANITY V7 · TS: STRICT · AGENTS.MD: LOADED · AGENT-BROWSER: HEADLESS · DRIFT: 0 · LLMS.TXT · SKILLS · PORTABLE TEXT · DRAFT · PUBLISHED · REVALIDATE · ";
 const NOISE_BANDS: ReadonlyArray<[number, number]> = [
   [0.045, 0.07],
   [0.12, 0.04],

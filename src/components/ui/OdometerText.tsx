@@ -3,6 +3,10 @@ import { cn } from "@/lib/utils";
 
 export const ODOMETER_TRIGGER_CLASS = "group/odometer";
 
+/** Umlautpunkte ragen über die 1em hohe Maske hinaus und brauchen oben Platz. */
+const UMLAUT = /[ÄÖÜäöü]/;
+const UMLAUT_ROOM = "0.2em";
+
 const GLYPH_POOL = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 
 function buildRollGlyphs(char: string, index: number, steps = 4): string[] {
@@ -44,7 +48,10 @@ export function OdometerText({ text, className }: OdometerTextProps) {
           glyphOffset += 1;
           const glyphs = buildRollGlyphs(char, idx);
 
+          const room = UMLAUT.test(char) ? UMLAUT_ROOM : undefined;
+
           const trackStyle: CSSProperties = {
+            top: room,
             transitionDuration: "240ms",
             transitionDelay: `${delayMs}ms`,
             transitionTimingFunction: "cubic-bezier(0.23, 1, 0.32, 1)",
@@ -55,7 +62,12 @@ export function OdometerText({ text, className }: OdometerTextProps) {
               key={`${idx}-${char}`}
               aria-hidden="true"
               className="relative inline-block overflow-hidden align-baseline"
-              style={{ height: "1em", lineHeight: "1em" }}
+              style={{
+                height: room ? `calc(1em + ${room})` : "1em",
+                lineHeight: "1em",
+                paddingTop: room,
+                marginTop: room && `-${room}`,
+              }}
             >
               <span className="invisible">{char}</span>
               <span

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { AnimatePresence, m, useReducedMotion } from "motion/react";
+import { AnimatePresence, m } from "motion/react";
 import { useLenis } from "lenis/react";
 import { ANNOUNCEMENT_TEXT, type NavLinkItem } from "@/content/site-data";
 import { BrandMark } from "@/components/ui/BrandMark";
@@ -11,6 +11,7 @@ import { StatusPing } from "@/components/ui/StatusPing";
 import { ViewportMount } from "@/components/motion/ViewportMount";
 import { EASE_OUT_QUINT } from "@/lib/easings";
 import { cn, scrollToTarget } from "@/lib/utils";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 const THRESHOLDS = Array.from({ length: 21 }, (_, i) => i / 20);
 
@@ -137,8 +138,8 @@ function useActiveSectionId(sectionIds: string[]): string | null {
       for (const el of observed) {
         const rect = el.getBoundingClientRect();
         if (rect.top <= triggerY && rect.bottom > triggerY) {
+          // #profil liegt in #arbeitsproben: der innerste Abschnitt gewinnt.
           match = el.id;
-          break;
         }
       }
       setActiveId(match);
@@ -261,7 +262,7 @@ function MobileNav({
         <div className="flex items-center">
           <a
             href="#top"
-            aria-label="Home"
+            aria-label="Zum Seitenanfang"
             onClick={(e) => {
               e.preventDefault();
               window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
@@ -274,10 +275,10 @@ function MobileNav({
             type="button"
             onClick={() => setOpen((prev) => !prev)}
             aria-expanded={open}
-            aria-label={open ? "Close menu" : "Open menu"}
+            aria-label={open ? "Menü schließen" : "Menü öffnen"}
             className="group flex flex-1 cursor-pointer items-center justify-between gap-24 pl-12 text-white transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97]"
           >
-            <span>Menu</span>
+            <span>Menü</span>
             <span
               aria-hidden="true"
               className="rounded-2 relative grid size-24 shrink-0 place-items-center bg-white/10 transition-colors group-hover:bg-white/20"
@@ -334,10 +335,14 @@ function MobileNav({
                     <m.div key={item.key} variants={itemVariants}>
                       <a
                         href={item.href}
+                        target={item.target}
+                        rel={item.rel}
                         aria-current={isActive ? "true" : undefined}
                         onClick={(e) => {
-                          e.preventDefault();
-                          onNavigate(item);
+                          if (item.sectionId) {
+                            e.preventDefault();
+                            onNavigate(item);
+                          }
                           setOpen(false);
                         }}
                         className={cn(
@@ -428,14 +433,14 @@ export function SiteNav({
       data-site-chrome="true"
       className="pointer-events-none fixed inset-x-0 top-0 z-4 flex justify-start p-8 lg:justify-center lg:p-16"
     >
-      <nav aria-label="Primary">
+      <nav aria-label="Hauptnavigation">
         <Panel className="pointer-events-auto">
           <div className="rounded-4 hidden flex-col gap-4 overflow-hidden bg-black p-4 ring-1 ring-white/10 lg:flex">
             <ul className="text-caption-10 relative flex items-center font-mono uppercase">
               <m.li className="mr-4" {...fadeItem(0)}>
                 <a
                   href="#top"
-                  aria-label="Home"
+                  aria-label="Zum Seitenanfang"
                   onClick={(e) => {
                     e.preventDefault();
                     if (lenis) {
@@ -471,8 +476,11 @@ export function SiteNav({
                     )}
                     <a
                       href={link.href}
+                      target={link.target}
+                      rel={link.rel}
                       aria-current={isActive ? "true" : undefined}
                       onClick={(e) => {
+                        if (!link.sectionId) return;
                         e.preventDefault();
                         handleLinkClick(link);
                       }}

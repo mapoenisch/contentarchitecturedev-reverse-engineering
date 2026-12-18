@@ -29,6 +29,8 @@ Die neue Variante nutzt `inhalte/src/content.ts` für Texte und Kennzahlen, `inh
 
 ## Reihenfolge der Umsetzung
 
+Die Umsetzung ist in [sechs Teilaufträge](auftraege/README.md) gegliedert. Dort steht auch der aktuelle Stand.
+
 1. **Startseite und LeadPilot als lokale Vorschau aufbauen.** Die echte deutsche Copy, die drei verlinkten Projektkarten und die Kontaktwege bilden den ersten prüfbaren Stand. Die LeadPilot-Detailseite zeigt, wie das Layout längere Inhalte und Belege trägt.
 2. **Detailseiten vervollständigen.** Lead-Routing, KI-Prospecting, Chronik, Nachweise und Hinweise einbinden. Direktaufrufe der bestehenden URLs, Metadaten und Downloads prüfen.
 3. **Bewegung ergänzen.** Den Funnel-Übergang und die Karteninteraktionen mit eigenen Medien gestalten. Auf Touch-Geräten sind Projektbilder und Links sofort nutzbar. Bei reduzierter Bewegung bleiben Inhalte und Reihenfolge vollständig sichtbar.

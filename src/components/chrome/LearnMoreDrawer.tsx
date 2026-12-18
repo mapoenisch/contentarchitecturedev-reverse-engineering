@@ -1,14 +1,92 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { AnimatePresence, m, useReducedMotion } from "motion/react";
+import { AnimatePresence, m } from "motion/react";
 import { useLenis } from "lenis/react";
 import { DRAWER_DATA } from "@/content/site-data";
 import { IconButton } from "@/components/ui/SplitButton";
 import { Panel } from "@/components/ui/Panel";
 import { AnimatedText } from "@/components/motion/Reveal";
 import { EASE_OUT_QUINT } from "@/lib/easings";
-import { cn, scrollToTarget } from "@/lib/utils";
+import { scrollToTarget } from "@/lib/utils";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
+
+const LINK_CLASS =
+  "underline decoration-dashed decoration-from-font underline-offset-3";
+
+function listSeparator(idx: number, count: number): string {
+  if (idx === count - 1) return ".";
+  return idx === count - 2 ? " und " : ", ";
+}
+
+function CaseLinks() {
+  const links = DRAWER_DATA.caseLinks;
+  return (
+    <p>
+      {DRAWER_DATA.caseLead}{" "}
+      {links.map(({ label, ...link }, idx) => (
+        <span key={label}>
+          <a {...link} className={LINK_CLASS}>
+            {label}
+          </a>
+          {listSeparator(idx, links.length)}
+        </span>
+      ))}
+    </p>
+  );
+}
+
+function Stations() {
+  const { stations, socials, email, portraitSrc, portraitAlt } = DRAWER_DATA;
+  return (
+    <>
+      <dl className="flex flex-col border-t border-black/15">
+        {stations.map((station) => (
+          <div
+            key={station.period}
+            className="grid gap-x-16 gap-y-4 border-b border-black/15 py-12 lg:grid-cols-[14ch_1fr]"
+          >
+            <dt className="text-dark-grey font-mono">{station.period}</dt>
+            <dd>
+              {station.role}
+              <span className="text-dark-grey block">{station.place}</span>
+            </dd>
+          </div>
+        ))}
+      </dl>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={portraitSrc}
+        alt={portraitAlt}
+        width={1080}
+        height={1080}
+        loading="lazy"
+        className="rounded-8 aspect-video w-full object-cover object-[50%_20%] grayscale"
+      />
+      <p>
+        Du findest mich auf{" "}
+        {socials.map((social, idx) => (
+          <span key={social.href}>
+            <a
+              href={social.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={LINK_CLASS}
+            >
+              {social.label}
+            </a>
+            {listSeparator(idx, socials.length)}
+          </span>
+        ))}{" "}
+        Oder schreib mir an{" "}
+        <a href={`mailto:${email}`} className={LINK_CLASS}>
+          {email}
+        </a>
+        .
+      </p>
+    </>
+  );
+}
 
 export function LearnMoreDrawer() {
   const [opened, setOpened] = useState(false);
@@ -67,7 +145,7 @@ export function LearnMoreDrawer() {
         className="fixed right-8 bottom-8 z-4 lg:right-16 lg:bottom-16"
       >
         <IconButton
-          label="Learn more"
+          label={DRAWER_DATA.buttonLabel}
           icon="+"
           variant="light"
           labelPosition="top"
@@ -137,7 +215,7 @@ export function LearnMoreDrawer() {
                       ref={closeButtonRef}
                       type="button"
                       onClick={() => setOpened(false)}
-                      aria-label="Close"
+                      aria-label="Schließen"
                       className="rounded-4 flex size-32 shrink-0 cursor-pointer items-center justify-center bg-black font-mono text-white transition-[colors,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-black-deep active:scale-[0.97]"
                     >
                       ✕
@@ -145,10 +223,10 @@ export function LearnMoreDrawer() {
                   </div>
 
                   <nav
-                    aria-label="Readme sections"
+                    aria-label="Abschnitte"
                     className="flex flex-wrap gap-x-16 gap-y-8 border-b border-black/15 px-20 py-12 font-mono text-ui uppercase lg:px-32"
                   >
-                    {DRAWER_DATA.legend.map((item) => (
+                    {DRAWER_DATA.sections.map((item) => (
                       <button
                         key={item.id}
                         type="button"
@@ -163,132 +241,27 @@ export function LearnMoreDrawer() {
                   <div
                     ref={scrollContainerRef}
                     data-lenis-prevent=""
-                    className="flex-1 overflow-y-auto px-20 py-32 lg:px-32 lg:py-40"
+                    className="flex-1 overflow-y-auto overscroll-contain px-20 py-32 lg:px-32 lg:py-40"
                   >
                     <div className="flex flex-col gap-48 divide-y divide-black/20">
-                      <section
-                        id="why-this-exists"
-                        className="flex flex-col gap-16 pb-64 last:pb-0"
-                      >
-                        <h3 className="text-caption-20 font-mono uppercase">
-                          <AnimatedText>001 / WHY THIS EXISTS</AnimatedText>
-                        </h3>
-                        <div className="text-body-10 flex w-full flex-col gap-[1em]">
-                          {DRAWER_DATA.whyThisExists.map((para, idx) => (
-                            <p key={idx}>{para}</p>
-                          ))}
-                          <p>
-                            If you want the reasoning before you buy, I wrote it
-                            all down:{" "}
-                            {DRAWER_DATA.blogPosts.map((post, idx) => (
-                              <span key={post.href}>
-                                <a
-                                  href={post.href}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="underline decoration-dashed decoration-from-font underline-offset-3"
-                                >
-                                  {post.label}
-                                </a>
-                                {idx < DRAWER_DATA.blogPosts.length - 2
-                                  ? ", "
-                                  : idx === DRAWER_DATA.blogPosts.length - 2
-                                    ? ", and "
-                                    : "."}
-                              </span>
-                            ))}{" "}
-                            The thinking behind every decision in the codebase,
-                            free to read.
-                          </p>
-                        </div>
-                      </section>
-
-                      <section
-                        id="why-i-keep-shipping-it"
-                        className="flex flex-col gap-16 pb-64 last:pb-0"
-                      >
-                        <h3 className="text-caption-20 font-mono uppercase">
-                          <AnimatedText>002 / WHY I KEEP SHIPPING IT</AnimatedText>
-                        </h3>
-                        <div className="text-body-10 flex w-full flex-col gap-[1em]">
-                          {DRAWER_DATA.whyIKeepShippingIt.map((para, idx) => (
-                            <p key={idx}>{para}</p>
-                          ))}
-                        </div>
-                      </section>
-
-                      <section
-                        id="who-am-i"
-                        className="flex flex-col gap-16 pb-64 last:pb-0"
-                      >
-                        <h3 className="text-caption-20 font-mono uppercase">
-                          <AnimatedText>003 / WHO AM I</AnimatedText>
-                        </h3>
-                        <div className="text-body-10 flex w-full flex-col gap-[1em]">
-                          <p>
-                            {DRAWER_DATA.whoAmI.introBefore}
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img
-                              src={DRAWER_DATA.whoAmI.portraitSrc}
-                              alt={DRAWER_DATA.whoAmI.portraitAlt}
-                              width={100}
-                              height={100}
-                              className="rounded-2 inline-flex h-[1em] w-auto translate-y-[-0.1em] object-cover align-middle"
-                            />
-                            {DRAWER_DATA.whoAmI.introAfter}
-                          </p>
-                          <figure className="flex flex-col gap-16">
-                            <video
-                              src={DRAWER_DATA.whoAmI.bioVideoSrc}
-                              poster={DRAWER_DATA.whoAmI.bioPosterSrc}
-                              controls
-                              loop
-                              muted
-                              playsInline
-                              className={cn(
-                                "rounded-8 aspect-video w-full bg-black object-cover"
-                              )}
-                            />
-                          </figure>
-                          <p>
-                            Find me on{" "}
-                            {DRAWER_DATA.whoAmI.socials.map((soc, idx) => (
-                              <span key={soc.href}>
-                                <a
-                                  href={soc.href}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="underline decoration-dashed decoration-from-font underline-offset-3"
-                                >
-                                  {soc.label}
-                                </a>
-                                {idx < DRAWER_DATA.whoAmI.socials.length - 2
-                                  ? ", "
-                                  : idx === DRAWER_DATA.whoAmI.socials.length - 2
-                                    ? ", and "
-                                    : "."}
-                              </span>
-                            ))}{" "}
-                            The work lives at{" "}
-                            <a
-                              href={DRAWER_DATA.whoAmI.portfolioHref}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="underline decoration-dashed decoration-from-font underline-offset-3"
-                            >
-                              edoardolunardi.dev
-                            </a>
-                            . Write to{" "}
-                            <a
-                              href={`mailto:${DRAWER_DATA.whoAmI.email}`}
-                              className="underline decoration-dashed decoration-from-font underline-offset-3"
-                            >
-                              {DRAWER_DATA.whoAmI.email}
-                            </a>
-                            .
-                          </p>
-                        </div>
-                      </section>
+                      {DRAWER_DATA.sections.map((section) => (
+                        <section
+                          key={section.id}
+                          id={section.id}
+                          className="flex flex-col gap-16 pb-64 last:pb-0"
+                        >
+                          <h3 className="text-caption-20 font-mono uppercase">
+                            <AnimatedText>{section.label}</AnimatedText>
+                          </h3>
+                          <div className="text-body-10 flex w-full flex-col gap-[1em]">
+                            {section.paragraphs.map((para) => (
+                              <p key={para}>{para}</p>
+                            ))}
+                            {section.id === "arbeitsweise" && <CaseLinks />}
+                            {section.id === "stationen" && <Stations />}
+                          </div>
+                        </section>
+                      ))}
                     </div>
                   </div>
                 </div>

@@ -24,9 +24,9 @@ const DEFAULT_CAMERA: SpiralCamera = {
 };
 
 const HOLD_LABELS = {
-  idle: "Click & hold",
-  holding: "Keep holding",
-  charged: "Release",
+  idle: "Klicken & halten",
+  holding: "Weiter halten",
+  charged: "Loslassen",
 } as const;
 
 interface SpiralSceneProps {
@@ -54,7 +54,7 @@ export function SpiralScene({
   });
 
   const badgeText =
-    holdState === "idle" && isTouch ? "Tap & hold" : HOLD_LABELS[holdState];
+    holdState === "idle" && isTouch ? "Tippen & halten" : HOLD_LABELS[holdState];
 
   useEffect(() => {
     const container = hostRef.current;

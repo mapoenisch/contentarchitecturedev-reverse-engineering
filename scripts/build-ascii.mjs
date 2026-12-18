@@ -1,0 +1,74 @@
+#!/usr/bin/env node
+// Erzeugt die ASCII-Raster für Projektgalerie und Profilkarten aus den eigenen Bildern.
+//
+//   npm run ascii
+//
+// Format wie in AsciiImage.tsx erwartet: ein Zeichen je Zelle, Zeichencode 33 + Helligkeit (0–63).
+// `invert` kehrt helle Oberflächen um, damit die Schrift auf dunklem Grund leuchtet.
+// `focusY` entspricht `object-position: 50% <focusY>`, damit Raster und Bild deckungsgleich sind.
+
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import sharp from "sharp";
+
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
+const LEVELS = 64;
+
+const BILDER = {
+  leadpilot: { src: "/media/leadpilot-funnel-v4.webp", cols: 240, rows: 74, aspect: 16 / 9, focusY: 0.1 },
+  "lead-routing": { src: "/media/lead-routing-detail.webp", cols: 120, rows: 37, aspect: 16 / 9, focusY: 0, invert: true },
+  "ki-prospecting": { src: "/media/ki-prospecting.webp", cols: 120, rows: 37, aspect: 16 / 9, focusY: 0.75, invert: true },
+  marc: { src: "/images/marc.webp", cols: 32, rows: 18, aspect: 1, focusY: 0 },
+};
+
+async function raster({ src, cols, rows, aspect, focusY, invert = false }) {
+  const bild = sharp(join(ROOT, "public", src));
+  const { width, height } = await bild.metadata();
+  const cropHeight = Math.min(height, Math.round(width / aspect));
+  const cropWidth = Math.min(width, Math.round(cropHeight * aspect));
+  const { data, info } = await bild
+    .extract({
+      left: Math.round((width - cropWidth) / 2),
+      top: Math.round((height - cropHeight) * focusY),
+      width: cropWidth,
+      height: cropHeight,
+    })
+    .flatten({ background: "#ffffff" })
+    .resize(cols, rows, { fit: "fill" })
+    .greyscale()
+    .normalise()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  let cells = "";
+  for (let i = 0; i < cols * rows; i++) {
+    const value = data[i * info.channels] / 255;
+    const level = Math.round((invert ? 1 - value : value) * (LEVELS - 1));
+    cells += String.fromCharCode(33 + level);
+  }
+  return { cells, cols, rows, levels: LEVELS, aspect, src, focusY };
+}
+
+const eintraege = {};
+for (const [key, spec] of Object.entries(BILDER)) eintraege[key] = await raster(spec);
+
+writeFileSync(
+  join(ROOT, "src/content/ascii-art.ts"),
+  `// Erzeugt von scripts/build-ascii.mjs. Nicht von Hand ändern.
+
+export interface AsciiArtSpec {
+  cells: string;
+  cols: number;
+  rows: number;
+  levels: number;
+  aspect: number;
+  /** Quellbild des Rasters, relativ zu public/. */
+  src: string;
+  /** Senkrechter Bildausschnitt, entspricht object-position. */
+  focusY: number;
+}
+
+export const ASCII_ART = ${JSON.stringify(eintraege, null, 2)} satisfies Record<string, AsciiArtSpec>;
+`
+);
+console.log(`${Object.keys(eintraege).length} ASCII-Raster geschrieben.`);

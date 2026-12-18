@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { m, useReducedMotion } from "motion/react";
+import { m } from "motion/react";
 import { useLenis } from "lenis/react";
 import { EASE_OUT_QUINT } from "@/lib/easings";
 import {
@@ -9,6 +9,7 @@ import {
   isMinimapPresent,
   subscribeMinimapPresence,
 } from "@/lib/minimap-presence";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 const SELECTOR =
   "h1,h2,h3,h4,h5,h6,p,li,blockquote,pre,figure,img,picture,video,svg,canvas,button,input,textarea,[role='button'],[role='img']";

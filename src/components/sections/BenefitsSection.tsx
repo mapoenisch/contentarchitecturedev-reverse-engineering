@@ -7,6 +7,7 @@ import { GlyphFieldScene } from "@/components/webgl/GlyphFieldScene";
 import { ViewportMount } from "@/components/motion/ViewportMount";
 import { AnimatedText } from "@/components/motion/Reveal";
 import { useIsLg } from "@/hooks/useMediaQuery";
+import { portfolioLink } from "@/lib/routes";
 import { mergeRefs } from "@/lib/utils";
 
 function BenefitsSectionBackground() {
@@ -65,9 +66,9 @@ function BenefitsSectionBackground() {
 export function BenefitsSection() {
   return (
     <div
-      id="features"
+      id="kompetenzen"
       data-page-builder-section="benefitsSection"
-      className="seam-room relative isolate min-h-svh pt-72 pb-64 text-white lg:py-160"
+      className="seam-room relative isolate min-h-svh pt-72 pb-64 text-white lg:pt-160 lg:pb-280"
     >
       <BenefitsSectionBackground />
 
@@ -103,6 +104,14 @@ export function BenefitsSection() {
                   <p className="text-body-10 text-ghost-grey whitespace-pre-line">
                     {item.description}
                   </p>
+                </AnimatedText>
+                <AnimatedText animationDelay={0.2}>
+                  <a
+                    {...portfolioLink(item.path)}
+                    className="text-body-10 underline decoration-dashed decoration-from-font underline-offset-3"
+                  >
+                    {item.linkLabel}
+                  </a>
                 </AnimatedText>
               </li>
             ))}

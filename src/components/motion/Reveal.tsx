@@ -7,15 +7,10 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react";
-import {
-  m,
-  useInView,
-  useReducedMotion,
-  useScroll,
-  useTransform,
-} from "motion/react";
+import { m, useInView, useScroll, useTransform } from "motion/react";
 import { EASE_OUT_QUINT } from "@/lib/easings";
 import { cn, mergeRefs } from "@/lib/utils";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 interface AnimatedTextProps {
   children: ReactNode;
